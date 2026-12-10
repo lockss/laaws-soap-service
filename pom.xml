@@ -62,6 +62,8 @@ POSSIBILITY OF SUCH DAMAGE.
     <skipDocker>false</skipDocker>
     <build.docker.dockerBuild.restPort>24616</build.docker.dockerBuild.restPort>
     <!-- <build.docker.dockerBuild.uiPort>246xx</build.docker.dockerBuild.uiPort> -->
+    <!-- Needs lockss-legacy repository for lockss-plugins -->
+    <repository.enabled.lockss-legacy>true</repository.enabled.lockss-legacy>
   </properties>
 
   <dependencies>
