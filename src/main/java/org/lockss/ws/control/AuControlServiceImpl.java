@@ -86,7 +86,7 @@ public class AuControlServiceImpl extends BaseServiceImpl implements AuControlSe
       // Make the REST call to disable metadata indexing for the Archival Unit.
       CheckSubstanceResult response =
           new RestConfigClient(getServiceEndpoint(ServiceDescr.SVC_CONFIG))
-              .setRestTemplate(restTemplate)
+              .setRestClient(restClient)
               .addRequestHeaders(getAuthHeaders())
               .putAuSubstanceCheck(auId);
       log.debug2("response = {}", response);
@@ -144,7 +144,7 @@ public class AuControlServiceImpl extends BaseServiceImpl implements AuControlSe
       try {
         CrawlJob job = new RestCrawlerClient(getServiceEndpoint(ServiceDescr.SVC_CRAWLER))
             .addRequestHeaders(getAuthHeaders())
-            .setRestTemplate(restTemplate)
+            .setRestClient(restClient)
             .callCrawl(crawlDesc);
 
         return new RequestCrawlResult(auId, true, job.getResult(), null);
@@ -223,7 +223,7 @@ public class AuControlServiceImpl extends BaseServiceImpl implements AuControlSe
       try {
         CrawlJob job = new RestCrawlerClient(getServiceEndpoint(ServiceDescr.SVC_CRAWLER))
             .addRequestHeaders(getAuthHeaders())
-            .setRestTemplate(restTemplate)
+            .setRestClient(restClient)
             .callCrawl(crawlDesc);
 
         return new RequestDeepCrawlResult(auId, refetchDepth, true, job.getResult(), null);
@@ -310,7 +310,7 @@ public class AuControlServiceImpl extends BaseServiceImpl implements AuControlSe
       String response =
           new RestPollerClient(getServiceEndpoint(ServiceDescr.SVC_POLLER))
               .addRequestHeaders(getAuthHeaders())
-              .setRestTemplate(restTemplate)
+              .setRestClient(restClient)
               .callPoll(pollDescription);
       log.trace("response = {}", response);
 
@@ -461,7 +461,7 @@ public class AuControlServiceImpl extends BaseServiceImpl implements AuControlSe
       String response =
           new RestConfigClient(getServiceEndpoint(ServiceDescr.SVC_CONFIG))
               .addRequestHeaders(getAuthHeaders())
-              .setRestTemplate(restTemplate)
+              .setRestClient(restClient)
               .patchArchivalUnitState(auId, "{\"isMetadataExtractionEnabled\":false}", null);
       log.debug2("response = {}", response);
 
@@ -513,7 +513,7 @@ public class AuControlServiceImpl extends BaseServiceImpl implements AuControlSe
       String response =
           new RestConfigClient(getServiceEndpoint(ServiceDescr.SVC_CONFIG))
               .addRequestHeaders(getAuthHeaders())
-              .setRestTemplate(restTemplate)
+              .setRestClient(restClient)
               .patchArchivalUnitState(auId, "{\"isMetadataExtractionEnabled\":true}", null);
       log.debug2("response = {}", response);
 

@@ -37,16 +37,17 @@ import org.lockss.app.ServiceDescr;
 import org.lockss.log.L4JLogger;
 import org.lockss.spring.test.SpringLockssTestCase4;
 import org.lockss.test.ConfigurationUtil;
-import org.lockss.util.rest.multipart.MultipartMessageHttpMessageConverter;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
-import org.springframework.http.converter.HttpMessageConverter;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
 import org.springframework.test.web.client.MockRestServiceServer;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 import javax.xml.namespace.QName;
 import jakarta.xml.ws.BindingProvider;
@@ -55,6 +56,7 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.*;
 
+@Import(BaseSoapTest.MockRestClientConfiguration.class)
 public abstract class BaseSoapTest extends SpringLockssTestCase4 {
   private static L4JLogger log = L4JLogger.getLogger();
 
@@ -82,16 +84,35 @@ public abstract class BaseSoapTest extends SpringLockssTestCase4 {
 
 
 
+  /**
+   * Provides a RestClient, used by the services in place of the production
+   * one, whose requests are handled by a MockRestServiceServer.  It is a copy
+   * of the production RestClient bean, so it has the same message converters,
+   * including the multipart converter.
+   */
   @TestConfiguration
-  public static class MyConfiguration {
+  public static class MockRestClientConfiguration {
+    private final RestClient.Builder mockRestClientBuilder;
+    private final MockRestServiceServer mockRestServer;
+
+    public MockRestClientConfiguration(
+        @Qualifier("restClient") RestClient restClient) {
+      // The server must be bound to the builder before the client is built
+      mockRestClientBuilder = restClient.mutate();
+      mockRestServer = MockRestServiceServer.bindTo(mockRestClientBuilder).build();
+    }
+
     @Bean
-    public RestTemplate restTemplate() {
-      return new RestTemplate();
+    public MockRestServiceServer mockRestServer() {
+      return mockRestServer;
+    }
+
+    @Bean
+    @Primary
+    public RestClient mockRestClient() {
+      return mockRestClientBuilder.build();
     }
   }
-
-  @Autowired
-  protected RestTemplate restTemplate;
 
   @LocalServerPort
   private int port;
@@ -109,6 +130,7 @@ public abstract class BaseSoapTest extends SpringLockssTestCase4 {
     return endpointMap.get(descr);
   }
 
+  @Autowired
   protected MockRestServiceServer mockRestServer;
 
   protected <T> T setUpProxyAndCommonTestEnv(String targetNamespace,
@@ -133,8 +155,8 @@ public abstract class BaseSoapTest extends SpringLockssTestCase4 {
     requestContext.put(BindingProvider.USERNAME_PROPERTY, USERNAME);
     requestContext.put(BindingProvider.PASSWORD_PROPERTY, PASSWORD);
 
-    // Create MockRestServiceServer from RestTemplate
-    mockRestServer = MockRestServiceServer.createServer(restTemplate);
+    // Clear the expectations and requests of any previous test
+    mockRestServer.reset();
 
     // Start LockssDaemon, load config w/ service bindings
     List<String> cmdLineArgs = getCommandLineArguments();
@@ -149,11 +171,9 @@ public abstract class BaseSoapTest extends SpringLockssTestCase4 {
     return proxy;
   }
 
-  /** Add the multipart/form-data converter to the REST template */
+  /** No-op: the production RestClient, and so the mock one, already has
+   * the multipart/form-data converter */
   protected void setUpMultipartFormConverter() {
-    List<HttpMessageConverter<?>> messageConverters =
-      restTemplate.getMessageConverters();
-    messageConverters.add(new MultipartMessageHttpMessageConverter());
   }
 
   /**

@@ -7,32 +7,35 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 import java.io.File;
 
 /**
- * Configures and provides a {@link RestTemplate} bean for use within the SOAP Service's
- * Spring context. The {@link RestTemplate} is {@link Autowired} into the SOAP Service's
+ * Configures and provides a {@link RestClient} bean for use within the SOAP Service's
+ * Spring context. The {@link RestClient} is {@link Autowired} into the SOAP Service's
  * various service implementations through the base class {@link BaseServiceImpl}. It is
  * used to forward SOAP calls to external REST services.
  *
- * {@link RestTemplate} is thread-safe.
+ * {@link RestClient} is thread-safe.
  */
 @Configuration
-public class RestTemplateConfig {
+public class RestClientConfig {
 
   @Autowired protected Environment env;
 
   /**
-   * Provides the customized template used by Spring for synchronous client-side HTTP access.
+   * Provides the customized client used by Spring for synchronous client-side HTTP access.
+   * It includes the multipart/form-data converter needed by {@code MultipartConnector}.
    *
-   * @return a RestTemplate with the customized Spring template.
+   * @return a RestClient with the customized Spring client.
    */
   @Bean
-  protected RestTemplate restTemplate() {
-    return RestUtil.getRestTemplate(getConnectionTimeout(), getReadTimeout(),
-        getSizeThreshold(), getTmpDir());
+  protected RestClient restClient() {
+    return RestUtil.addMultipartConverter(
+        RestUtil.getRestClient(getConnectionTimeout(), getReadTimeout(),
+            getSizeThreshold(), getTmpDir()).mutate(),
+        getTmpDir()).build();
   }
 
   /** The configuration key for the connection timeout. */

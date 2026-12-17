@@ -123,7 +123,7 @@ public class DaemonStatusServiceImpl extends BaseServiceImpl implements DaemonSt
 
     try {
       isReady = new RestStatusClient(serviceUrl)
-          .setRestTemplate(restTemplate)
+          .setRestClient(restClient)
           .getStatus()
           .isReady();
     } catch (LockssRestException lre) {
@@ -319,7 +319,7 @@ public class DaemonStatusServiceImpl extends BaseServiceImpl implements DaemonSt
       List<PeerWsResult> results =
         new RestPollerClient(getServiceEndpoint(ServiceDescr.SVC_POLLER))
               .addRequestHeaders(getAuthHeaders())
-              .setRestTemplate(restTemplate)
+              .setRestClient(restClient)
               .queryPeers(peerQuery);
 
       log.debug2("results = {}", results);
@@ -346,7 +346,7 @@ public class DaemonStatusServiceImpl extends BaseServiceImpl implements DaemonSt
       List<VoteWsResult> results =
           new RestPollerClient(getServiceEndpoint(ServiceDescr.SVC_POLLER))
               .addRequestHeaders(getAuthHeaders())
-              .setRestTemplate(restTemplate)
+              .setRestClient(restClient)
               .queryVotes(voteQuery);
 
       log.debug2("results = {}", results);
@@ -375,7 +375,7 @@ public class DaemonStatusServiceImpl extends BaseServiceImpl implements DaemonSt
       List<RepositorySpaceWsResult> results =
           new RestPollerClient(getServiceEndpoint(ServiceDescr.SVC_POLLER))
               .addRequestHeaders(getAuthHeaders())
-              .setRestTemplate(restTemplate)
+              .setRestClient(restClient)
               .queryRepositorySpaces(repositorySpaceQuery);
 
       log.debug2("results = {}", results);
@@ -403,7 +403,7 @@ public class DaemonStatusServiceImpl extends BaseServiceImpl implements DaemonSt
       List<RepositoryWsResult> results =
            new RestPollerClient(getServiceEndpoint(ServiceDescr.SVC_POLLER))
               .addRequestHeaders(getAuthHeaders())
-              .setRestTemplate(restTemplate)
+              .setRestClient(restClient)
               .queryAuRepositories(repositoryQuery);
 
       log.debug2("results = {}", results);
@@ -454,7 +454,7 @@ public class DaemonStatusServiceImpl extends BaseServiceImpl implements DaemonSt
       List<PollWsResult> results =
         new RestPollerClient(getServiceEndpoint(ServiceDescr.SVC_POLLER))
               .addRequestHeaders(getAuthHeaders())
-              .setRestTemplate(restTemplate)
+              .setRestClient(restClient)
               .queryPolls(pollQuery);
 
       log.debug2("results = {}", results);

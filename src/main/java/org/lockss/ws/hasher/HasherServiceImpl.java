@@ -62,7 +62,7 @@ public class HasherServiceImpl extends BaseServiceImpl implements HasherService 
           new RestPollerClient(getServiceEndpoint(ServiceDescr.SVC_POLLER))
               .addRequestHeaders(getAuthHeaders())
               .setTimeouts(10 * Constants.SECOND, Constants.DAY)
-              .setRestTemplate(restTemplate)
+              .setRestClient(restClient)
               .hash(wsParams);
 
       log.debug2("result = {}", result);
@@ -89,7 +89,7 @@ public class HasherServiceImpl extends BaseServiceImpl implements HasherService 
       HasherWsAsynchronousResult result =
           new RestPollerClient(getServiceEndpoint(ServiceDescr.SVC_POLLER))
               .addRequestHeaders(getAuthHeaders())
-              .setRestTemplate(restTemplate)
+              .setRestClient(restClient)
               .hashAsynchronously(wsParams);
 
       log.debug2("result = {}", result);
@@ -116,7 +116,7 @@ public class HasherServiceImpl extends BaseServiceImpl implements HasherService 
       HasherWsAsynchronousResult result =
           new RestPollerClient(getServiceEndpoint(ServiceDescr.SVC_POLLER))
               .addRequestHeaders(getAuthHeaders())
-              .setRestTemplate(restTemplate)
+              .setRestClient(restClient)
               .getAsynchronousHashResult(requestId);
 
       log.debug2("result = {}", result);
@@ -142,7 +142,7 @@ public class HasherServiceImpl extends BaseServiceImpl implements HasherService 
       List<HasherWsAsynchronousResult> wsResults =
           new RestPollerClient(getServiceEndpoint(ServiceDescr.SVC_POLLER))
               .addRequestHeaders(getAuthHeaders())
-              .setRestTemplate(restTemplate)
+              .setRestClient(restClient)
               .getAllAsynchronousHashResults();
 
       log.debug2("wsResults = {}", wsResults);
@@ -170,7 +170,7 @@ public class HasherServiceImpl extends BaseServiceImpl implements HasherService 
       HasherWsAsynchronousResult result =
           new RestPollerClient(getServiceEndpoint(ServiceDescr.SVC_POLLER))
               .addRequestHeaders(getAuthHeaders())
-              .setRestTemplate(restTemplate)
+              .setRestClient(restClient)
               .removeAsynchronousHashRequest(requestId);
 
       log.debug2("result = {}", result);

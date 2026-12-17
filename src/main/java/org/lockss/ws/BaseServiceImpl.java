@@ -49,7 +49,7 @@ import org.lockss.util.rest.multipart.MultipartConnector;
 import org.lockss.util.rest.multipart.MultipartResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 import javax.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -84,7 +84,7 @@ public class BaseServiceImpl
 
   private static final L4JLogger log = L4JLogger.getLogger();
 
-  @Autowired protected RestTemplate restTemplate;
+  @Autowired protected RestClient restClient;
 
   // Timeouts.
   protected long connectionTimeout = DEFAULT_CONNECTION_TIMEOUT;
@@ -199,7 +199,7 @@ public class BaseServiceImpl
 
     try {
       return new RestLockssRepository(new URL(getServiceEndpoint(ServiceDescr.SVC_REPO)),
-          restTemplate, credentials[0], credentials[1]);
+          restClient, credentials[0], credentials[1]);
     } catch (IOException e) {
       throw new IllegalStateException("Could not create REST LOCKSS Repository client");
     }
@@ -323,7 +323,7 @@ public class BaseServiceImpl
     // Make the REST call.
     log.trace("Calling RestUtil.callRestService");
     return RestUtil.callRestService(
-        restTemplate,
+        restClient,
         uri,
         httpMethod,
         new HttpEntity<>(body, requestHeaders),

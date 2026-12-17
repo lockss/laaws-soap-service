@@ -104,8 +104,16 @@ public class ImportServiceImpl extends BaseServiceImpl implements ImportService 
       log.trace("userProperties = {}", Arrays.asList(userProperties));
 
       // Fetch headers and content from source URL
+      // Expand and encode the source URL the way RestTemplate did
+      URI sourceUri = RestUtil.expandUri(importParams.getSourceUrl(),
+          PropertiesUtil.convertArrayToMap(userProperties));
+
       HttpInputMessage src =
-          restTemplate.execute(importParams.getSourceUrl(), HttpMethod.GET, null, response -> {
+          restClient.get().uri(sourceUri).exchange((request, response) -> {
+            if (response.getStatusCode().isError()) {
+              throw response.createException();
+            }
+
             try (DeferredTempFileOutputStream dfos =
                      // FIXME: Parameterize DFOS threshold
                      new DeferredTempFileOutputStream((int) FileUtils.ONE_MB, "importSourceUrl")) {
@@ -124,7 +132,7 @@ public class ImportServiceImpl extends BaseServiceImpl implements ImportService 
                 }
               };
             }
-          }, PropertiesUtil.convertArrayToMap(userProperties));
+          });
 
       // Perform the REST call to import the content.
       wsResult =
@@ -354,7 +362,7 @@ public class ImportServiceImpl extends BaseServiceImpl implements ImportService 
     // Make the request and obtain the response.
     HttpResponseStatusAndHeaders response =
         new MultipartConnector(uri, requestHeaders, parts)
-            .setRestTemplate(restTemplate)
+            .setRestClient(restClient)
             .requestPut(getConnectionTimeout().intValue(), getReadTimeout().intValue());
 
     log.trace("response = {}", response);
